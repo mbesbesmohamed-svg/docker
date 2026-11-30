@@ -1,0 +1,685 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maison Botanique PME — Console Microservices</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-sidebar: #0f172a;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --border: #e2e8f0;
+      --primary: #059669;
+      --primary-hover: #047857;
+      --primary-soft: #ecfdf5;
+      --primary-border: #a7f3d0;
+      --info: #0284c7;
+      --info-soft: #f0f9ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      display: flex;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 270px;
+      background: var(--bg-sidebar);
+      color: #f8fafc;
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #fff;
+    }
+
+    .brand-title { font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 0.75rem; color: #94a3b8; }
+
+    .nav-section { margin-top: 24px; }
+    .nav-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      font-weight: 600;
+      margin-bottom: 10px;
+      padding-left: 8px;
+    }
+
+    .service-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #1e293b;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+    }
+
+    .service-left { display: flex; align-items: center; gap: 10px; }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+    }
+    .dot.online { background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); }
+    .dot.offline { background: #ef4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2); }
+
+    .port-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+
+    .infra-box {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+    .infra-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .infra-row:last-child { margin-bottom: 0; }
+    .mono { font-family: "JetBrains Mono", monospace; color: #38bdf8; }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      padding: 32px 36px;
+      max-width: 1380px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .page-title {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .page-desc { color: var(--text-secondary); font-size: 0.9rem; margin-top: 2px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+
+    .btn-outline {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border-color: var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-outline:hover { background: var(--bg-subtle); }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: var(--primary);
+      font-weight: 500;
+      margin-top: 4px;
+    }
+
+    /* Order Panel */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      margin-bottom: 28px;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .panel-title { font-size: 1.02rem; font-weight: 600; }
+    .panel-subtitle { font-size: 0.82rem; color: var(--text-secondary); }
+
+    .order-form {
+      padding: 22px 24px;
+      display: grid;
+      grid-template-columns: 1.6fr 2fr 0.8fr 1.1fr auto;
+      gap: 16px;
+      align-items: end;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12);
+    }
+
+    .total-preview {
+      height: 42px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 0.95rem;
+    }
+
+    /* Data Grid */
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1.2fr 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-top {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-top h3 { font-size: 0.95rem; font-weight: 600; }
+
+    .endpoint {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .card-body {
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 420px;
+      overflow-y: auto;
+    }
+
+    .row-item {
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+    .row-item:hover { border-color: #cbd5e1; }
+
+    .row-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .row-title { font-size: 0.88rem; font-weight: 600; color: var(--text-primary); }
+    .row-amount { font-size: 0.86rem; font-weight: 700; color: var(--primary); white-space: nowrap; }
+    .row-meta { font-size: 0.8rem; color: var(--text-secondary); }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    .badge-success { background: var(--primary-soft); color: var(--primary); }
+    .badge-info { background: var(--info-soft); color: var(--info); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #fff;
+      padding: 14px 18px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      transform: translateY(120%);
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 50;
+      max-width: 380px;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    @media (max-width: 1120px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .order-form { grid-template-columns: 1fr 1fr; }
+      .content-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; }
+      .main { padding: 20px; }
+      .order-form { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-logo">MB</div>
+        <div>
+          <div class="brand-title">Maison Botanique</div>
+          <div class="brand-sub">PME Cosmétiques & Huiles</div>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-label">État des Conteneurs</div>
+        <div class="service-status">
+          <div class="service-left"><span id="dot-catalogue" class="dot"></span><span>Catalogue</span></div>
+          <span class="port-tag">:8001</span>
+        </div>
+        <div class="service-status">
+          <div class="service-left"><span id="dot-commandes" class="dot"></span><span>Commandes</span></div>
+          <span class="port-tag">:8002</span>
+        </div>
+        <div class="service-status">
+          <div class="service-left"><span id="dot-notifications" class="dot"></span><span>Notifications</span></div>
+          <span class="port-tag">:8003</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="infra-box">
+      <div class="infra-row"><span>Orchestration</span><span class="mono">Compose v2</span></div>
+      <div class="infra-row"><span>Réseau</span><span class="mono">reseau_pme</span></div>
+      <div class="infra-row"><span>Persistance</span><span class="mono">3 Volumes</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 class="page-title">Console de Gestion Microservices</h1>
+        <p class="page-desc">Supervision en temps réel du catalogue produits, des commandes clients et des notifications automatisées.</p>
+      </div>
+      <button class="btn btn-outline" onclick="refreshAll()">↻ Synchroniser les services</button>
+    </div>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Chiffre d'affaires validé</div>
+        <div class="kpi-value" id="kpi-ca">0.00 TND</div>
+        <div class="kpi-sub">Calculé via service Commandes</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Références Catalogue</div>
+        <div class="kpi-value" id="kpi-produits">0</div>
+        <div class="kpi-sub">Produits artisanaux actifs</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Commandes Confirmées</div>
+        <div class="kpi-value" id="kpi-commandes">0</div>
+        <div class="kpi-sub">Persistance volume commandes_data</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Notifications Envoyées</div>
+        <div class="kpi-value" id="kpi-notifs">0</div>
+        <div class="kpi-sub">Confirmations email déclenchées</div>
+      </div>
+    </section>
+
+    <!-- Nouvelle commande -->
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Créer une commande client</div>
+          <div class="panel-subtitle">Flux inter-services : Commandes (:8002) → Catalogue (:8001) → Notifications (:8003)</div>
+        </div>
+        <span class="badge badge-info">API REST JSON</span>
+      </div>
+      <form id="orderForm" class="order-form">
+        <div class="field">
+          <label for="client">Client</label>
+          <input id="client" type="text" placeholder="Ex : Mohamed Besbes" value="Mohamed Besbes" required />
+        </div>
+        <div class="field">
+          <label for="productSelect">Produit artisanal</label>
+          <select id="productSelect" onchange="updatePreview()"></select>
+        </div>
+        <div class="field">
+          <label for="quantite">Quantité</label>
+          <input id="quantite" type="number" min="1" value="2" oninput="updatePreview()" required />
+        </div>
+        <div class="field">
+          <label>Total estimé</label>
+          <div id="totalPreview" class="total-preview">0.00 TND</div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="height: 42px;">Valider la commande</button>
+      </form>
+    </section>
+
+    <!-- 3 colonnes de données -->
+    <section class="content-grid">
+      <div class="card">
+        <div class="card-top">
+          <h3>Catalogue Produits</h3>
+          <span class="endpoint">GET :8001/products</span>
+        </div>
+        <div class="card-body" id="catalogueList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <h3>Historique des Commandes</h3>
+          <span class="endpoint">GET :8002/orders</span>
+        </div>
+        <div class="card-body" id="ordersList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <h3>Journal des Notifications</h3>
+          <span class="endpoint">GET :8003/notifications</span>
+        </div>
+        <div class="card-body" id="notificationsList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const API = {
+      catalogue: "http://localhost:8001",
+      commandes: "http://localhost:8002",
+      notifications: "http://localhost:8003"
+    };
+
+    let productsCache = [];
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 3500);
+    }
+
+    function setServiceStatus(service, online) {
+      const dot = document.getElementById(`dot-${service}`);
+      dot.className = "dot " + (online ? "online" : "offline");
+    }
+
+    function updatePreview() {
+      const id = Number(document.getElementById("productSelect").value);
+      const qty = Math.max(1, Number(document.getElementById("quantite").value) || 1);
+      const product = productsCache.find(p => p.id === id);
+      const total = product ? product.prix_tnd * qty : 0;
+      document.getElementById("totalPreview").textContent = `${total.toFixed(2)} TND`;
+    }
+
+    async function loadCatalogue() {
+      const container = document.getElementById("catalogueList");
+      const select = document.getElementById("productSelect");
+      try {
+        const res = await fetch(`${API.catalogue}/products`);
+        const products = await res.json();
+        productsCache = products;
+        setServiceStatus("catalogue", true);
+        document.getElementById("kpi-produits").textContent = products.length;
+
+        container.innerHTML = products.map(p => `
+          <div class="row-item">
+            <div class="row-header">
+              <span class="row-title">${p.nom}</span>
+              <span class="row-amount">${Number(p.prix_tnd).toFixed(2)} TND</span>
+            </div>
+            <div class="row-meta">${p.categorie} • En stock : <strong>${p.stock}</strong> unités</div>
+          </div>
+        `).join("");
+
+        const currentVal = select.value;
+        select.innerHTML = products.map(p =>
+          `<option value="${p.id}">${p.nom} (${Number(p.prix_tnd).toFixed(2)} TND)</option>`
+        ).join("");
+        if (currentVal) select.value = currentVal;
+        updatePreview();
+      } catch {
+        setServiceStatus("catalogue", false);
+        container.innerHTML = `<div class="row-meta">Service catalogue inaccessible (:8001).</div>`;
+      }
+    }
+
+    async function loadOrders() {
+      const container = document.getElementById("ordersList");
+      try {
+        const res = await fetch(`${API.commandes}/orders`);
+        const orders = await res.json();
+        setServiceStatus("commandes", true);
+        document.getElementById("kpi-commandes").textContent = orders.length;
+
+        const totalCA = orders.reduce((sum, o) => sum + Number(o.montant_total_tnd || 0), 0);
+        document.getElementById("kpi-ca").textContent = `${totalCA.toFixed(2)} TND`;
+
+        if (!orders.length) {
+          container.innerHTML = `<div class="row-meta">Aucune commande enregistrée.</div>`;
+          return;
+        }
+
+        container.innerHTML = orders.slice().reverse().map(o => `
+          <div class="row-item">
+            <div class="row-header">
+              <span class="row-title">#${o.id} • ${o.client}</span>
+              <span class="row-amount">${Number(o.montant_total_tnd).toFixed(2)} TND</span>
+            </div>
+            <div class="row-meta" style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+              <span>${o.quantite}× ${o.produit_nom}</span>
+              <span class="badge badge-success">${o.statut}</span>
+            </div>
+          </div>
+        `).join("");
+      } catch {
+        setServiceStatus("commandes", false);
+        container.innerHTML = `<div class="row-meta">Service commandes inaccessible (:8002).</div>`;
+      }
+    }
+
+    async function loadNotifications() {
+      const container = document.getElementById("notificationsList");
+      try {
+        const res = await fetch(`${API.notifications}/notifications`);
+        const notifs = await res.json();
+        setServiceStatus("notifications", true);
+        document.getElementById("kpi-notifs").textContent = notifs.length;
+
+        if (!notifs.length) {
+          container.innerHTML = `<div class="row-meta">Aucune notification envoyée.</div>`;
+          return;
+        }
+
+        container.innerHTML = notifs.slice().reverse().map(n => `
+          <div class="row-item">
+            <div class="row-header">
+              <span class="row-title">${n.destinataire}</span>
+              <span class="badge badge-info">${n.canal.toUpperCase()}</span>
+            </div>
+            <div class="row-meta">${n.message}</div>
+          </div>
+        `).join("");
+      } catch {
+        setServiceStatus("notifications", false);
+        container.innerHTML = `<div class="row-meta">Service notifications inaccessible (:8003).</div>`;
+      }
+    }
+
+    async function refreshAll() {
+      await Promise.all([loadCatalogue(), loadOrders(), loadNotifications()]);
+      showToast("Données synchronisées avec les 3 microservices.");
+    }
+
+    document.getElementById("orderForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        client: document.getElementById("client").value.trim(),
+        product_id: Number(document.getElementById("productSelect").value),
+        quantite: Number(document.getElementById("quantite").value)
+      };
+
+      try {
+        const res = await fetch(`${API.commandes}/orders`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(`Erreur : ${data.erreur || "requête refusée"}`);
+          return;
+        }
+        showToast(`Commande #${data.commande.id} confirmée (${data.commande.montant_total_tnd} TND)`);
+        await Promise.all([loadOrders(), loadNotifications()]);
+      } catch {
+        showToast("Erreur réseau : impossible de joindre :8002");
+      }
+    });
+
+    Promise.all([loadCatalogue(), loadOrders(), loadNotifications()]);
+  </script>
+</body>
+</html>
